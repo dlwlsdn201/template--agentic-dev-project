@@ -10,7 +10,7 @@
 
 1. 사용자의 명시 요청
 2. 이 파일의 지침
-3. `docs/harness/TASK_PLAN.md`의 현재 작업 범위와 완료 기준
+3. `docs/unit-work/<issue-id>/TASK_PLAN.md`의 현재 작업 범위와 완료 기준
 4. `.agents/**/*.{md,mdc}`의 에이전트 작업 규칙
 5. `.rules/**/*.mdc`의 상세 개발 규칙
 6. `.skills/**/*.{md,mdc}`의 작업별 스킬 지침
@@ -28,7 +28,7 @@
 - `.skills`: 특정 작업 유형별 절차와 참고 지식
 - `PRD.md`: 제품 요구사항과 MVP 범위, 설계 결정 기록(ADR), 작업 로드맵
 - `docs/TECH_STACK.md`: 기술 스택, 배포 환경, 검증 커맨드
-- `docs/harness`: 현재 단위 작업의 플랜·결과·리뷰 상태 문서
+- `docs/unit-work/`: 공통 운영 절차와 티켓별 하네스 문서
 
 확장자 규칙: 규칙 문서는 `.mdc`, 하네스 상태 문서는 `.md`를 사용한다. 매 작업마다 내용이 교체되는 상태 문서가 규칙으로 오인되어 컨텍스트에 상시 주입되는 것을 막기 위해서다.
 
@@ -56,25 +56,23 @@ AI 에이전트별 공통 작업 지침은 `.agents` 하위 문서를 따른다.
 
 ## 작업 하네스
 
-여러 세션·모델이 계획, 구현, 검증을 나눠 맡는다. 이전 대화 기억에 의존하지 않고 `docs/harness` 문서만으로 작업을 이어갈 수 있어야 한다. 운영 규칙 전문은 `docs/harness/PROCESS.md`를 따른다.
-
-`docs/harness`가 아직 없으면 최신 템플릿 `docs/template-harness-docs-v5`에서 `PROCESS.md`, `TASK_PLAN.md`, `TASK_RESULT.md`, `DECISION_REQUEST.md`, `REVIEW.md`를 복사해 만든다. 템플릿 원본은 수정하지 않는다.
+해당 티켓의 `docs/unit-work/<issue-id>/` 문서로 작업을 이어간다. 신규 티켓은 [시작 가이드](docs/unit-work/README.md)에 따라 v5 상태 문서를 복사하고, 공통 운영 절차는 [PROCESS.md](docs/unit-work/PROCESS.md)를 따른다.
 
 ### 문서 소유권
 
 | 문서 | 역할 | 담당 |
 | --- | --- | --- |
-| `docs/harness/TASK_PLAN.md` | 현재 단위 작업 범위 + 완료 기준(AC) | 계획·리뷰 에이전트 |
-| `docs/harness/TASK_RESULT.md` | 작업 결과 보고 + 중단 시 체크포인트 | 구현 에이전트 |
-| `docs/harness/DECISION_REQUEST.md` | 책임자 결정·확인 요청 (승인·선택·직접 확인) | 구현 에이전트 |
-| `docs/harness/REVIEW.md` | 심각도 기반 리뷰 판정 | 계획·리뷰 에이전트 |
+| `docs/unit-work/<issue-id>/TASK_PLAN.md` | 현재 단위 작업 범위 + 완료 기준(AC) | 계획·리뷰 에이전트 |
+| `docs/unit-work/<issue-id>/TASK_RESULT.md` | 작업 결과 보고 + 중단 시 체크포인트 | 구현 에이전트 |
+| `docs/unit-work/<issue-id>/DECISION_REQUEST.md` | 책임자 결정·확인 요청 (승인·선택·직접 확인) | 구현 에이전트 |
+| `docs/unit-work/<issue-id>/REVIEW.md` | 심각도 기반 리뷰 판정 | 계획·리뷰 에이전트 |
 | `PRD.md` | 제품 목표, ADR, 로드맵 | 계획 에이전트 |
 
 자기 소유가 아닌 문서는 읽기만 한다. 구현 에이전트가 `REVIEW.md`의 판정을 직접 고치지 않는다.
 
 ### 구현 에이전트 규칙
 
-`TASK_PLAN.md`를 읽고 구현한 뒤 `PROCESS.md`의 검증 순서를 따른다. 결과 보고 전에는 타입·린트, 변경 관련 테스트, AC에 맞는 동작을 확인한다. 버그 수정은 적용 가능한 경우 실패 재현을 먼저 확인한다. 전체 통합 게이트는 리뷰 PASS 후 커밋 직전에 실행한다.
+`TASK_PLAN.md`를 읽고 구현한 뒤 `docs/unit-work/PROCESS.md`의 검증 순서를 따른다. 결과 보고 전에는 타입·린트, 변경 관련 테스트, AC에 맞는 동작을 확인한다. 버그 수정은 적용 가능한 경우 실패 재현을 먼저 확인한다. 전체 통합 게이트는 리뷰 PASS 후 커밋 직전에 실행한다.
 
 그 다음 `TASK_RESULT.md`를 정해진 항목만 채워 작성한다. 산문 서술은 쓰지 않는다. diff를 읽으면 알 수 있는 내용(어떤 파일을 어떻게 고쳤는지)은 생략하고, **diff에서 읽을 수 없는 것**만 기록한다.
 
@@ -84,7 +82,7 @@ AI 에이전트별 공통 작업 지침은 `.agents` 하위 문서를 따른다.
 
 검증을 실행하지 않았으면 실행했다고 쓰지 않는다. 실패한 검증은 숨기지 않고 기존 오류와 신규 오류를 구분해 기록한다.
 
-책임자가 직접 결정·판단·확인해야 하는 항목이 있으면 `DECISION_REQUEST.md`를 함께 갱신하고, 이후 `TASK_RESULT.md`를 고칠 때마다 같이 고친다. 책임자가 이 문서만 보고 바로 답할 수 있게 사람 말로 쓰며, 작성 기준은 `PROCESS.md`의 "DECISION_REQUEST 작성 지침"을 따른다.
+책임자가 직접 결정·판단·확인해야 하는 항목이 있으면 `DECISION_REQUEST.md`를 함께 갱신하고, 이후 `TASK_RESULT.md`를 고칠 때마다 같이 고친다. 책임자가 이 문서만 보고 바로 답할 수 있게 사람 말로 쓰며, 작성 기준은 `docs/unit-work/PROCESS.md`의 "DECISION_REQUEST 작성 지침"을 따른다.
 
 ### 리뷰 에이전트 규칙
 
@@ -109,7 +107,7 @@ AI 에이전트별 공통 작업 지침은 `.agents` 하위 문서를 따른다.
 - Blocker/Major가 남아 있으면 해당 항목만 수정하고 재검증한다.
 - Minor만 남으면 PASS 처리하고 `REVIEW.md`의 이월 목록에 기록한다.
 - **리뷰 3라운드를 넘기거나 같은 항목이 두 번 왕복하면 루프를 멈추고 사용자에게 판단을 요청한다.**
-- PASS 후 커밋하면 `TASK_RESULT.md`, `DECISION_REQUEST.md`, `REVIEW.md`를 `docs/harness/archive/{issue-code}/`로 옮기고 본 문서는 비운다. 이후에도 알아야 할 결정은 `PRD.md`의 설계 결정 기록으로 승격시킨다.
+- 작업 완료 후 계획·결과·리뷰는 해당 티켓 폴더에 보관한다. 다음 행동이 생기면 공통 프로세스에 따라 회고를 남긴다. 장기 설계 결정은 `PRD.md`의 ADR에 반영한다.
 
 ## 제품 기준
 
