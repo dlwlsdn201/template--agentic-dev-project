@@ -18,6 +18,8 @@ alwaysApply: true
 - 수정한 파일의 린트·타입 에러를 확인하고 본인이 유발한 에러는 즉시 수정한다 (예: `pnpm lint`, `pnpm typecheck`).
 - 테스트 실행 기준은 `testing.mdc`를 따른다: `shared/lib`·`shared/api` 수정 → 단위 테스트, `entities/**/hook` 수정 → 통합 테스트, 단순 UI·스타일 수정 → 불필요.
 
+하네스 적용 시 검증 시점은 `docs/harness/PROCESS.md`를 따른다. 변경 관련 검사는 구현 중에, 전체 통합 게이트는 리뷰 PASS 후 커밋 직전에 실행한다.
+
 ## 3. 규칙 충돌 시 우선순위
 
 사용자의 명시 요청 > `.rules/*.mdc` > 범용 코딩 원칙 > 에이전트 자체 판단. 모호하면 임의로 결정하지 말고 사용자에게 확인한다.

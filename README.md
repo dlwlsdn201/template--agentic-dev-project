@@ -50,7 +50,7 @@ project-root/
 │   └── */SKILL.md
 └── docs
     ├── TECH_STACK.md
-    ├── template-harness-docs-v4   # 하네스 문서 원본 템플릿 (최신, 복사용)
+    ├── template-harness-docs-v5   # 하네스 문서 원본 템플릿 (최신, 복사용)
     │   ├── PROCESS.md
     │   ├── PROCESS_only_codex.md  # Codex 단독 운영 시 PROCESS 대체본
     │   ├── PRD.md
@@ -69,7 +69,7 @@ project-root/
         └── archive/{issue-code}/
 ```
 
-`docs/template-harness-docs-v4`는 **수정하지 않는 원본 템플릿**이고, 실제 작업은 이를 `docs/harness`로 복사해서 진행합니다. 템플릿의 `PRD.md`는 루트 `PRD.md`가 그 역할을 하므로 별도로 복사하지 않습니다.
+`docs/template-harness-docs-v5`는 **수정하지 않는 원본 템플릿**이고, 실제 작업은 이를 `docs/harness`로 복사해서 진행합니다. 템플릿의 `PRD.md`는 루트 `PRD.md`가 그 역할을 하므로 별도로 복사하지 않습니다.
 
 ## 주요 문서
 
@@ -153,7 +153,7 @@ AI 에이전트의 작업 방식, 응답 방식, 검증 흐름 등 실행 지침
 
 루트의 `AGENTS.md`와 `PRD.md`가 곧 템플릿입니다. 별도 복제 없이 `{{PROJECT_NAME}}`, `{{PRODUCT_NAME}}` 등의 플레이스홀더를 프로젝트에 맞게 채워서 그대로 사용합니다.
 
-하네스 문서만 예외적으로 원본/사본을 구분합니다. 최신 템플릿인 `docs/template-harness-docs-v4`는 원본으로 두고, 작업용 사본을 `docs/harness`로 복사해 사용합니다. 단위 작업마다 내용이 완전히 교체되는 문서라서, 빈 템플릿 원본이 남아 있어야 다음 작업을 새로 시작할 수 있기 때문입니다.
+하네스 문서만 예외적으로 원본/사본을 구분합니다. 최신 템플릿인 `docs/template-harness-docs-v5`는 원본으로 두고, 작업용 사본을 `docs/harness`로 복사해 사용합니다. 단위 작업마다 내용이 완전히 교체되는 문서라서, 빈 템플릿 원본이 남아 있어야 다음 작업을 새로 시작할 수 있기 때문입니다.
 
 ## 사용 방법
 
@@ -182,10 +182,10 @@ GitHub에서 이 저장소를 템플릿 저장소로 설정한 뒤, `Use this te
 
 ### 5. 하네스 문서 준비
 
-최신 템플릿 `docs/template-harness-docs-v4`의 `PROCESS.md`, `TASK_PLAN.md`, `TASK_RESULT.md`, `DECISION_REQUEST.md`, `REVIEW.md`를 `docs/harness`로 복사합니다.
+최신 템플릿 `docs/template-harness-docs-v5`의 `PROCESS.md`, `TASK_PLAN.md`, `TASK_RESULT.md`, `DECISION_REQUEST.md`, `REVIEW.md`를 `docs/harness`로 복사합니다.
 
 ```bash
-mkdir -p docs/harness && cp docs/template-harness-docs-v4/{PROCESS.md,TASK_PLAN.md,TASK_RESULT.md,DECISION_REQUEST.md,REVIEW.md} docs/harness/
+mkdir -p docs/harness && cp docs/template-harness-docs-v5/{PROCESS.md,TASK_PLAN.md,TASK_RESULT.md,DECISION_REQUEST.md,REVIEW.md} docs/harness/
 ```
 
 템플릿의 `PRD.md`는 복사하지 않고, 그 안의 ADR·로드맵 섹션 구성을 루트 `PRD.md`에서 사용합니다.
