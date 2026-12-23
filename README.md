@@ -51,7 +51,14 @@ project-root/
 │   └── */SKILL.md
 └── docs
     ├── TECH_STACK.md
-    ├── template-harness-docs-v5   # 하네스 문서 원본 템플릿 (최신, 복사용)
+    ├── template-harness-docs-v6   # 하네스 문서 원본 템플릿 (최신)
+    │   ├── README.md              # 사용 순서, v5와 달라진 것
+    │   ├── HARNESS.md             # 프로젝트 저장소에 두는 설정 파일 하나
+    │   ├── KICKOFF.md             # 작업을 시작할 때 묻는 질문
+    │   ├── PROCESS.md             # 작업마다 채우는 뼈대
+    │   ├── decision-view/         # 결정 요청을 보여 주는 화면
+    │   └── (TASK_PLAN, TASK_RESULT, REVIEW, DECISION_REQUEST, FINAL_REPORT, RETROSPECTIVE, PRD, scripts)
+    ├── template-harness-docs-v5   # 이전 판
     │   ├── PROCESS.md
     │   ├── PROCESS_only_codex.md  # Codex 단독 운영 절차
     │   ├── PRD.md
@@ -65,11 +72,11 @@ project-root/
     ├── RETROSPECTIVE.md           # 프로젝트 회고
     └── unit-work
         ├── README.md              # 티켓 폴더 시작 가이드
-        ├── PROCESS.md             # 공통 작업 절차
+        ├── PROCESS.md             # v5 공통 작업 절차 (이전 판)
         └── <issue-id>/            # 작업 시작 시 생성
 ```
 
-v5 원본에서 상태 문서를 티켓별로 복사합니다. 제품 요구사항은 루트 `PRD.md`, 여러 프로젝트에 재사용할 교훈의 후보는 루트 `GLOBAL_RETROSPECTIVE.md`에서 관리합니다.
+티켓을 시작할 때 v6의 KICKOFF 질문으로 역할과 크기를 정하고, 크기에 맞는 문서만 티켓 폴더로 복사합니다. 제품 요구사항은 루트 `PRD.md`, 여러 프로젝트에 재사용할 교훈의 후보는 루트 `GLOBAL_RETROSPECTIVE.md`에서 관리합니다.
 
 ## 주요 문서
 
@@ -130,7 +137,7 @@ AI 에이전트의 작업 방식, 응답 방식, 검증 흐름 등 실행 지침
 
 ### 단위 작업과 회고
 
-[단위 작업 시작 가이드](docs/unit-work/README.md)에 따라 티켓별 폴더를 만듭니다. [공통 프로세스](docs/unit-work/PROCESS.md)로 작업을 운영하고, 완료 후에도 기록을 해당 티켓 폴더에 보관합니다.
+[단위 작업 시작 가이드](docs/unit-work/README.md)에 따라 티켓별 폴더를 만듭니다. [v6 PROCESS 뼈대](docs/template-harness-docs-v6/PROCESS.md)를 작업마다 채워 운영하고, 완료 후에도 기록을 해당 티켓 폴더에 보관합니다.
 
 작업별 교훈은 티켓의 선택 회고 문서에, 프로젝트와 전역에 적용할 후보는 [프로젝트 회고](docs/RETROSPECTIVE.md)와 [전역 회고](GLOBAL_RETROSPECTIVE.md)에 남깁니다.
 
@@ -138,7 +145,7 @@ AI 에이전트의 작업 방식, 응답 방식, 검증 흐름 등 실행 지침
 
 루트의 `AGENTS.md`와 `PRD.md`가 곧 템플릿입니다. 별도 복제 없이 `{{PROJECT_NAME}}`, `{{PRODUCT_NAME}}` 등의 플레이스홀더를 프로젝트에 맞게 채워서 그대로 사용합니다.
 
-[v5 하네스 원본](docs/template-harness-docs-v5/)은 티켓 문서의 초기 양식을 제공합니다.
+[v6 하네스 원본](docs/template-harness-docs-v6/)은 티켓 문서의 초기 양식을 제공합니다. 이미 진행 중인 프로젝트는 템플릿을 복사하지 않고 `HARNESS.md` 한 파일만 두어 이 저장소를 가리킵니다.
 
 ## 사용 방법
 
@@ -218,7 +225,7 @@ GitHub에서 이 저장소를 템플릿 저장소로 설정한 뒤, `Use this te
 3. `docs/TECH_STACK.md`의 스택과 검증 커맨드를 확정합니다.
 4. 프로젝트 기술 스택과 아키텍처에 맞게 `.rules`를 조정합니다.
 5. 반복 작업에 필요한 `.skills`만 남깁니다.
-6. 티켓을 시작할 때 `docs/unit-work/<issue-id>/`에 v5 상태 문서를 준비합니다.
+6. 티켓을 시작할 때 v6 KICKOFF 질문에 답하고 `docs/unit-work/<issue-id>/`에 크기에 맞는 문서를 준비합니다.
 7. AI 에이전트에게 작업을 요청할 때 `AGENTS.md`를 기준 문서로 사용하게 합니다.
 
 ## 단위 작업 사이클

@@ -1,5 +1,7 @@
 # AI 하네스 프로세스 v5
 
+> 이전 판이다. 새 작업은 [v6](../template-harness-docs-v6/README.md)을 쓴다.
+
 ## 작업 문서와 공통 절차
 
 [시작 가이드](README.md)에 따라 `docs/unit-work/<issue-id>/`에 티켓별 문서를 준비한다. 한 폴더의 `TASK_PLAN.md`, `TASK_RESULT.md`, `DECISION_REQUEST.md`, `REVIEW.md`는 동일한 작업 ID를 사용한다. 완료 후에도 같은 위치에 보관한다.

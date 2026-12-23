@@ -56,7 +56,7 @@ AI 에이전트별 공통 작업 지침은 `.agents` 하위 문서를 따른다.
 
 ## 작업 하네스
 
-해당 티켓의 `docs/unit-work/<issue-id>/` 문서로 작업을 이어간다. 신규 티켓은 [시작 가이드](docs/unit-work/README.md)에 따라 v5 상태 문서를 복사하고, 공통 운영 절차는 [PROCESS.md](docs/unit-work/PROCESS.md)를 따른다.
+해당 티켓의 `docs/unit-work/<issue-id>/` 문서로 작업을 이어간다. 신규 티켓은 [시작 가이드](docs/unit-work/README.md)에 따라 역할과 크기를 먼저 정하고, 그 티켓의 `PROCESS.md`를 따른다.
 
 ### 문서 소유권
 

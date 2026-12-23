@@ -1,21 +1,22 @@
 # 단위 작업 시작 가이드
 
-[공통 PROCESS.md](PROCESS.md)는 이 프로젝트의 계획·구현·검증·종료 절차를 정의합니다. [v5 원본 템플릿](../template-harness-docs-v5/)에서 상태 문서를 복사해 티켓별로 사용합니다.
+[v6 템플릿](../template-harness-docs-v6/README.md)을 씁니다. 저장소 설정은 [HARNESS.md](../template-harness-docs-v6/HARNESS.md)를 한 번 채워 두고 따릅니다.
 
-1. 티켓 번호나 키를 확인합니다. 예를 들어 `#142`는 `142`, `FE-142`는 `FE-142`를 폴더명으로 씁니다. 티켓 없이 진행하는 작업에는 충돌하지 않는 작업 ID를 정합니다.
-2. 저장소 루트에서 해당 폴더를 만듭니다. 이미 폴더가 있으면 기존 문서를 열어 작업을 이어갑니다.
+1. 총괄 세션이 [KICKOFF.md](../template-harness-docs-v6/KICKOFF.md)의 질문으로 역할, 크기, 교차 리뷰를 사용자에게 묻습니다.
+2. 작은 작업은 폴더를 만들지 않습니다. 짧은 계획은 이슈 본문에, 결과는 MR 본문에 적습니다.
+3. 보통과 위험 작업은 티켓 번호로 폴더를 만들고 필요한 문서를 복사합니다. 이미 폴더가 있으면 기존 문서로 이어 갑니다.
 
 ```bash
 ticket=FE-142
-template=docs/template-harness-docs-v5
+template=docs/template-harness-docs-v6   # 다른 저장소에서는 HARNESS.md의 템플릿 경로
 work_dir="docs/unit-work/$ticket"
 
 mkdir "$work_dir" &&
-  cp "$template"/{TASK_PLAN,TASK_RESULT,DECISION_REQUEST,REVIEW}.md "$work_dir/"
+  cp "$template"/{PROCESS,TASK_PLAN,TASK_RESULT,REVIEW}.md "$work_dir/"
 ```
 
-3. `TASK_PLAN.md`에 원문, 작업 범위, 완료 기준을 기록합니다. 팀에 공유할 요청이나 PR에는 이 티켓 폴더를 연결합니다.
-4. 회고할 교훈이 생기면 `RETROSPECTIVE.md`, 책임자용 최종 보고서가 필요하면 `FINAL_REPORT.md`를 [v5 원본](../template-harness-docs-v5/)에서 추가로 복사합니다.
-5. 작업이 끝나면 계획·결과·리뷰를 티켓 폴더에 그대로 보관합니다. 이후 작업은 별도 티켓 폴더에서 시작합니다.
+4. `PROCESS.md`의 빈칸에 1번의 답을 적고, `TASK_PLAN.md`에 원문, 범위, 완료 기준을 적습니다.
+5. 사용자가 결정할 것이 생기면 `DECISION_REQUEST.md`와 `decision-view/index.html`을 복사합니다. 위험 작업은 `FINAL_REPORT.md`도 복사합니다.
+6. 작업이 끝난 날 `RETROSPECTIVE.md`의 다섯 항목을 채워 보내고, 문서는 티켓 폴더에 그대로 보관합니다.
 
-`PROCESS.md`는 상위 폴더에서 공유합니다. Codex 단독 작업에는 [Codex 전용 절차](../template-harness-docs-v5/PROCESS_only_codex.md)를 함께 참고합니다. 제품 요구사항은 루트 [PRD.md](../../PRD.md), 프로젝트에 남길 교훈은 [프로젝트 회고](../RETROSPECTIVE.md)를 사용합니다.
+이 폴더의 [PROCESS.md](PROCESS.md)는 v5 절차이며 이전 판으로 남겨 둡니다. 제품 요구사항은 루트 [PRD.md](../../PRD.md), 프로젝트에 남길 교훈은 [프로젝트 회고](../RETROSPECTIVE.md)를 사용합니다.

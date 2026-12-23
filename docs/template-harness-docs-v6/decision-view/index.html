@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결정·확인 요청</title>
+<meta name="claude:search" content="작업 중 담당자가 직접 승인하거나 고르거나 확인해야 하는 항목을 한 화면에 모아 보여 주는 결정 요청 페이지. 항목마다 답을 고르면 번호와 답을 한 줄로 만들어 복사할 수 있다. 왼쪽에 진행 현황과 답 모음, 오른쪽에 항목 카드가 놓인 차분한 회청색 화면.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 배치: 왼쪽 고정 요약(현황, 답 모음, 목차) + 오른쪽 항목 카드 한 줄. 강조색은 아직 답하지 않은 것에만 쓴다. */
+:root{color-scheme:light;
+--bg:#eceff3;--panel:#fafbfc;--ink:#18212c;--dim:#5a6775;--line:#d3dae2;
+--hot:#b4530a;--hot-soft:#fbeedd;--ok:#2c6e57;--ok-soft:#e3f1ec;
+--body:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+--bg:#11161c;--panel:#192027;--ink:#e2e8ee;--dim:#93a0ae;--line:#2b3641;
+--hot:#eea260;--hot-soft:#2d2217;--ok:#72c0a1;--ok-soft:#15281f}}
+:root[data-theme="dark"]{color-scheme:dark;
+--bg:#11161c;--panel:#192027;--ink:#e2e8ee;--dim:#93a0ae;--line:#2b3641;
+--hot:#eea260;--hot-soft:#2d2217;--ok:#72c0a1;--ok-soft:#15281f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--body);word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin-inline:auto;padding:28px max(4vw,16px) 64px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:36px;align-items:start}
+aside{position:sticky;top:20px;display:grid;gap:18px}
+main{display:grid;gap:22px;max-width:780px}
+h1{font-size:25px;line-height:1.3;font-weight:800;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:14px;font-weight:700;color:var(--dim);margin:14px 0 0;letter-spacing:.02em}
+.meta{color:var(--dim);font-size:14px;margin:6px 0 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.count{display:flex;align-items:baseline;gap:8px}
+.count b{font-size:44px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;color:var(--hot)}
+.count.zero b{color:var(--ok)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:12px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.small{font-size:13.5px;color:var(--dim)}
+.toc{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.toc a{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 6px;border-radius:6px;color:inherit;text-decoration:none;font-size:14.5px;line-height:1.45}
+.toc a:hover{background:var(--bg)}
+.toc .n{font:600 13px var(--mono);color:var(--dim)}
+.toc .a{font-size:12.5px;font-weight:700;color:var(--ok);white-space:nowrap}
+.toc .a.wait{color:var(--hot)}
+.answer{font:500 14.5px/1.6 var(--mono);background:var(--bg);border-radius:6px;padding:10px 12px;min-height:44px;margin:10px 0}
+.answer.empty{color:var(--dim);font-family:var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+.copy{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--panel);font-weight:700}
+.copy:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid var(--hot);border-radius:10px;padding:20px 22px;scroll-margin-top:16px}
+.card.done{border-inline-start-color:var(--ok)}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;margin-bottom:14px}
+.num{font:700 15px var(--mono);color:var(--dim)}
+.kind{display:inline-block;font-size:12.5px;font-weight:800;padding:2px 9px;line-height:1.5;margin-inline-end:8px;vertical-align:2px}
+.kind.k1{background:var(--ink);color:var(--panel);border-radius:4px}
+.kind.k2{border:1.5px solid var(--ink);border-radius:99px}
+.kind.k3{border:1.5px dashed var(--ink);border-radius:4px}
+.refs{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.refs span{font:500 12.5px/1.5 var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:1px 8px}
+.head h3{grid-column:2;margin:0;font-size:19px;line-height:1.4;font-weight:750}
+dl{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:0}
+dt,dd{margin:0;padding:9px 0;border-top:1px solid var(--line)}
+dt{font-size:13.5px;font-weight:650;color:var(--dim);padding-inline-end:14px}
+dd.rec{font-weight:650}
+dd.gap{background:var(--hot-soft);padding-inline:10px;border-radius:0 6px 6px 0}
+dd code,.card code{font:500 14px var(--mono);background:var(--bg);padding:1px 6px;border-radius:4px}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:4px 12px;font-size:15px}
+.opt b{font:800 16px var(--mono)}
+.opt span{color:var(--dim)}
+.opt .lab{grid-column:2/-1;font-size:12px;font-weight:700;color:var(--dim);display:none}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);align-items:center}
+.pick .q{font-size:13.5px;font-weight:650;color:var(--dim);margin-inline-end:4px}
+.pick button{padding:7px 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-weight:650;font-size:14.5px}
+.pick button:hover{border-color:var(--ink)}
+.pick button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.pick button .r{font-size:11.5px;font-weight:800;color:var(--hot);margin-inline-start:6px}
+.pick button[aria-pressed="true"] .r{color:inherit;opacity:.75}
+.etc{flex:1 1 220px;display:flex;align-items:center;gap:8px}
+.etc input{flex:1;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:7px 11px}
+.etc input:focus{border-color:var(--ink);outline:0}
+.nomedia{margin-top:14px;background:var(--hot-soft);border-radius:8px;padding:9px 12px;font-size:14.5px;font-weight:650}
+video{max-width:100%;border:1px solid var(--line);border-radius:6px;display:block;background:#000}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+figure{margin:0}figcaption{font-size:13px;font-weight:650;color:var(--dim);margin-bottom:4px}
+img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block;background:#fff}
+.plain{padding:0 2px}.plain ul,.plain ol{margin:6px 0 0;padding-inline-start:1.2em}.plain li{margin-bottom:6px}
+.plain li:has(input){list-style:none;margin-inline-start:-1.2em;padding-inline-start:28px;position:relative}
+.plain li p{margin:0}
+.plain input{position:absolute;inset-inline-start:0;top:5px;width:17px;height:17px;margin:0;accent-color:var(--ok)}
+.tcs{display:grid;gap:10px;margin-top:10px}
+.tc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px}
+.tc.ok{border-inline-start:4px solid var(--ok)}.tc.bad{border-inline-start:4px solid var(--hot)}
+.tc .id{font:700 15px var(--mono)}
+.tc .f{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;padding:4px 0}
+.tc .f>span{font-size:13.5px;font-weight:650;color:var(--dim)}
+.tc ol{margin:0;padding-inline-start:1.2em}
+.tc .pick{margin-top:8px;padding-top:10px}
+@media(max-width:860px){.tc{grid-template-columns:minmax(0,1fr)}.tc .f{grid-template-columns:minmax(0,1fr);gap:0}}
+.past{color:var(--dim);font-size:14.5px}
+.none{background:var(--ok-soft);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-weight:650}
+.err{background:var(--hot-soft);border-radius:10px;padding:16px 18px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:20px}aside{position:static}dl{grid-template-columns:minmax(0,1fr)}dt{padding-bottom:0;border-top:1px solid var(--line)}dd{border-top:0;padding-top:2px}.opt{grid-template-columns:34px minmax(0,1fr)}.opt span{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside id="side"></aside>
+<main id="main"><p class="small">불러오는 중</p></main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+// 이 파일은 고치지 않는다. 내용은 같은 폴더의 DECISION_REQUEST.md에서 읽는다.
+const SRC="DECISION_REQUEST.md";
+const state={ans:{},chk:{},etc:{},tc:{}};
+const ANSWERS={"승인":["승인","다시 확인","거절"],"확인":["확인 완료","문제 있음"]};
+const KIND={"승인":"k1","선택":"k2","확인":"k3"};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const txt=n=>n.textContent.trim();
+const rows=t=>[...t.querySelectorAll("tbody tr")].map(r=>[...r.children]);
+const heads=t=>[...t.querySelectorAll("thead th")].map(txt);
+let items=[];
+const ansOf=k=>{const a=state.ans[k],e=(state.etc[k]||"").trim();return a&&e?`${a} / ${e}`:a||(e?`기타: ${e}`:"")};
+
+function parse(md){
+  const box=document.createElement("div");
+  box.innerHTML=marked.parse(md.split(/^##\s*작성 지침/m)[0],{gfm:true});
+  const doc={title:"결정·확인 요청",meta:[],stat:null,sec:{}};
+  let cur="head";
+  for(const n of [...box.children]){
+    if(n.tagName==="H1"){doc.title=txt(n);continue}
+    if(n.tagName==="H2"){const t=txt(n);cur=/지금 판단/.test(t)?"now":/직접 확인/.test(t)?"verify":/지금까지/.test(t)?"past":/다음 순서/.test(t)?"next":"etc:"+t;continue}
+    if(n.tagName==="HR")continue;
+    if(cur==="head"){
+      if(n.tagName==="TABLE")for(const [k,v] of rows(n)){
+        const key=txt(k),val=txt(v);
+        if(/현황/.test(key)){const g=re=>+(val.match(re)||[])[1]||0;doc.stat={total:g(/합계[^\d]*(\d+)/),done:g(/완료[^\d]*(\d+)/),open:g(/미결정[^\d]*(\d+)/)}}
+        else doc.meta.push([key,val]);
+      }
+      continue;
+    }
+    (doc.sec[cur]??=[]).push(n);
+  }
+  return doc;
+}
+
+function itemsOf(nodes){
+  const out=[];let it=null,lead=[];
+  for(const n of nodes||[]){
+    if(n.tagName==="H3"){
+      const m=txt(n).match(/^(\d+)\.\s*\[(승인|선택|확인)\]\s*(.*)$/);
+      it={n:m?m[1]:String(out.length+1),kind:m?m[2]:"",title:m?m[3]:txt(n),kv:[],opts:[],rest:[]};out.push(it);continue;
+    }
+    if(!it){if(n.tagName!=="BLOCKQUOTE")lead.push(n);continue}
+    if(n.tagName==="TABLE"){
+      const h=heads(n);
+      if(/선택지/.test(h[0]||"")){it.opts=rows(n).map(c=>c.map(x=>x.innerHTML.trim()));continue}
+      if(/항목/.test(h[0]||"")){for(const [k,v] of rows(n))it.kv.push([txt(k),v.innerHTML.trim(),txt(v)]);continue}
+      if(n.querySelector("img")){it.rest.push(shots(h,rows(n)[0]||[]));continue}
+    }
+    if(n.tagName==="BLOCKQUOTE")continue;
+    it.rest.push(n.tagName==="P"&&n.querySelector("img")?shots([],[n]):n.outerHTML);
+  }
+  return {out,lead};
+}
+const shots=(h,cells)=>`<div class="shots">${cells.map((c,i)=>[...c.querySelectorAll("img")].map(im=>`<figure>${h[i]||im.alt?`<figcaption>${esc(h[i]||im.alt)}</figcaption>`:""}<img src="${esc(im.getAttribute("src"))}" alt="${esc(im.alt||h[i]||"")}"></figure>`).join("")).join("")}</div>`;
+
+function card(it){
+  const key=it.n+"|"+it.title;it.key=key;
+  const rec=(it.kv.find(r=>/권장/.test(r[0]))||[])[2]||"";
+  const choices=it.kind==="선택"?it.opts.map(o=>o[0].replace(/<[^>]+>/g,"").trim()).filter(Boolean):ANSWERS[it.kind]||[];
+  it.choices=choices;
+  const isRec=c=>rec&&new RegExp("^[\\s*(]*"+c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![가-힣A-Za-z])").test(rec);
+  const ref=it.kv.find(r=>/^관련 작업/.test(r[0]));if(ref)it.kv=it.kv.filter(r=>r!==ref);
+  const refs=ref?`<div class="refs">${ref[2].split("|").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
+  const dl=it.kv.length?`<dl>${it.kv.map(([k,v,t])=>`<dt>${esc(k)}</dt><dd class="${/권장/.test(k)?"rec":/확인하지 못한/.test(k)&&!/^없음/.test(t)?"gap":""}">${v}</dd>`).join("")}</dl>`:"";
+  const opts=it.opts.length?`<div class="opts">${it.opts.map(o=>`<div class="opt"><b>${o[0]}</b><div>${o[1]||""}</div><span>${o[2]||""}</span></div>`).join("")}</div>`:"";
+  const hasMedia=/<(img|video)\b/.test(it.kv.map(r=>r[1]).join("")+it.rest.join(""));
+  const nomedia=hasMedia?"":`<div class="nomedia">시각 참조 자료가 없습니다. 요청한 세션에 영상이나 화면 그림을 붙여 달라고 하세요.</div>`;
+  const etc=`<span class="etc"><input id="etc-${esc(it.n)}" aria-label="${esc(it.n)}번 기타 답" data-k="${esc(key)}" type="text" value="${esc(state.etc[key]||"")}" placeholder="다른 답이나 더 묻고 싶은 것" autocomplete="off"></span>`;
+  const pick=choices.length?`<div class="pick" role="group" aria-label="${esc(it.n)}번 답"><span class="q">답 고르기</span>${choices.map(c=>`<button type="button" data-k="${esc(key)}" data-v="${esc(c)}" aria-pressed="${state.ans[key]===c}">${esc(c)}${isRec(c)?'<span class="r">권장</span>':""}</button>`).join("")}${etc}</div>`:`<div class="pick"><span class="q">답 적기</span>${etc}</div>`;
+  return `<section class="card${ansOf(key)?" done":""}" id="item-${esc(it.n)}"><div class="head"><span class="num">${esc(it.n)}</span><div>${it.kind?`<span class="kind ${KIND[it.kind]}">${it.kind}</span>`:""}</div><h3>${esc(it.title)}</h3>${refs}</div>${dl}${opts}${it.rest.join("")}${nomedia}${pick}</section>`;
+}
+
+function side(doc){
+  const total=items.length,picked=items.filter(i=>ansOf(i.key)).length;
+  const st=doc.stat||{total,done:0,open:total};
+  const line=[items.filter(i=>ansOf(i.key)).map(i=>`${i.n} ${ansOf(i.key)}`).join(", "),tline()&&"시험 "+tline()].filter(Boolean).join(" · ");
+  document.getElementById("side").innerHTML=`
+<div><h1>${esc(doc.title)}</h1>${doc.meta.map(([k,v])=>`<p class="meta">${esc(k)} · ${esc(v)}</p>`).join("")}</div>
+<div class="box"><div class="count${total?"":" zero"}"><b>${total}</b><span>건이 답을 기다립니다</span></div>
+<div class="bar"><i style="width:${st.total?Math.round(st.done/st.total*100):0}%"></i></div>
+<p class="small" style="margin:0">전체 ${st.total}건 중 ${st.done}건 끝남</p></div>
+${total?`<div class="box"><div class="small" style="font-weight:700">내 답 (${picked}/${total})</div>
+<div class="answer${line?"":" empty"}" id="line">${line?esc(line):"항목에서 답을 고르면 여기에 모입니다"}</div>
+<button class="copy" id="copy" type="button"${line?"":" disabled"}>답 복사하기</button>
+<p class="small" style="margin:8px 0 0">복사한 줄을 요청한 세션에 붙여 넣으면 됩니다.</p></div>
+<nav class="box" aria-label="항목"><ul class="toc">${items.map(i=>`<li><a href="#item-${esc(i.n)}"><span class="n">${esc(i.n)}</span><span>${esc(i.title)}</span><span class="a${ansOf(i.key)?"":" wait"}">${ansOf(i.key)?"고름":"대기"}</span></a></li>`).join("")}</ul></nav>`:""}`;
+}
+
+let tests=[];
+function verify(nodes){
+  tests=[];
+  return (nodes||[]).filter(n=>n.tagName!=="BLOCKQUOTE").map(n=>{
+    if(n.tagName!=="TABLE")return n.outerHTML;
+    const h=heads(n);
+    return `<div class="tcs">${rows(n).map(c=>{
+      const id=txt(c[0]);tests.push(id);const r=state.tc[id]||"";
+      return `<div class="tc${r==="통과"?" ok":r==="실패"?" bad":""}"><div class="id">${esc(id)}</div><div>${c.slice(1).map((x,i)=>/결과/.test(h[i+1]||"")?"":`<div class="f"><span>${esc(h[i+1]||"")}</span><div>${x.innerHTML}</div></div>`).join("")}<div class="pick" role="group" aria-label="${esc(id)} 결과"><span class="q">결과</span>${["통과","실패"].map(v=>`<button type="button" data-t="${esc(id)}" data-v="${v}" aria-pressed="${r===v}">${v}</button>`).join("")}</div></div></div>`}).join("")}</div>`;
+  }).join("");
+}
+const tline=()=>tests.filter(t=>state.tc[t]).map(t=>`${t} ${state.tc[t]}`).join(", ");
+let DOC=null;
+function render(){
+  const doc=DOC,now=itemsOf(doc.sec.now);items=now.out;
+  let h="";
+  if(items.length)h+=items.map(card).join("");
+  else h+=`<div class="none">지금 판단할 것이 없습니다${now.lead.length?" · "+esc(now.lead.map(txt).join(" ")):""}</div>`;
+  const plain=(k,t,c="")=>doc.sec[k]?`<section class="plain ${c}"><h2>${t}</h2>${doc.sec[k].filter(n=>n.tagName!=="BLOCKQUOTE").map(n=>n.outerHTML).join("")}</section>`:"";
+  h+=(doc.sec.verify?`<section class="plain"><h2>직접 확인하려면</h2>${verify(doc.sec.verify)}</section>`:"")+plain("next","다음 순서")+plain("past","지금까지 된 것","past");
+  for(const k in doc.sec)if(k.startsWith("etc:"))h+=plain(k,esc(k.slice(4)));
+  const main=document.getElementById("main");main.innerHTML=h;
+  main.querySelectorAll('input[type="checkbox"]').forEach((c,i)=>{c.disabled=false;c.id="chk-"+i;c.checked=!!state.chk[i];c.setAttribute("aria-label",c.parentElement.textContent.trim().slice(0,60))});
+  main.querySelectorAll("img").forEach(im=>{if(/\.(mp4|webm)([?#].*)?$/i.test(im.getAttribute("src")||"")){const v=document.createElement("video");v.src=im.getAttribute("src");v.controls=true;v.muted=true;v.loop=true;v.playsInline=true;v.preload="metadata";v.setAttribute("aria-label",im.alt||"동작 영상");im.replaceWith(v)}});
+  side(doc);document.title=doc.title;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.k){const k=b.dataset.k;if(state.ans[k]===b.dataset.v)delete state.ans[k];else state.ans[k]=b.dataset.v;const y=scrollY;render();scrollTo(0,y)}
+  if(b.dataset.t){const t=b.dataset.t;if(state.tc[t]===b.dataset.v)delete state.tc[t];else state.tc[t]=b.dataset.v;const y=scrollY;render();scrollTo(0,y)}
+  if(b.id==="copy"){const t=document.getElementById("line").textContent;navigator.clipboard.writeText(t).then(()=>{b.textContent="복사했습니다"},()=>{b.textContent="복사하지 못했습니다. 위 줄을 직접 선택해 복사하세요"})}
+});
+document.addEventListener("input",e=>{const t=e.target;if(!t.id?.startsWith("etc-"))return;const k=t.dataset.k;if(t.value.trim())state.etc[k]=t.value;else delete state.etc[k];t.closest(".card").classList.toggle("done",!!ansOf(k));side(DOC)});
+document.addEventListener("change",e=>{if(e.target.id?.startsWith("chk-"))state.chk[e.target.id.slice(4)]=e.target.checked});
+async function start(saved){
+  if(saved&&(saved.ans||saved.etc||saved.tc))Object.assign(state,{ans:saved.ans||{},chk:saved.chk||{},etc:saved.etc||{},tc:saved.tc||{}});
+  window.claude?.hot?.snapshot?.(()=>state);
+  try{const r=await fetch(SRC,{cache:"no-store"});if(!r.ok)throw 0;DOC=parse(await r.text());render()}
+  catch{document.getElementById("main").innerHTML=`<div class="err"><b>내용 파일을 불러오지 못했습니다.</b><br>이 페이지와 같은 폴더에 ${SRC}가 있어야 합니다. 요청한 세션에 다시 올려 달라고 하세요.</div>`}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
