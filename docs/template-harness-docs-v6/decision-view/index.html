@@ -83,7 +83,7 @@ video{max-width:100%;border:1px solid var(--line);border-radius:6px;display:bloc
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
 figure{margin:0}figcaption{font-size:13px;font-weight:650;color:var(--dim);margin-bottom:4px}
 img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block;background:#fff}
-.plain{padding:0 2px}.plain ul,.plain ol{margin:6px 0 0;padding-inline-start:1.2em}.plain li{margin-bottom:6px}
+.plain{padding:0 2px}.plain table{border-collapse:collapse;width:100%;font-size:15px;display:block;overflow-x:auto}.plain th,.plain td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}.plain th{font-size:13.5px;color:var(--dim)}.plain ul,.plain ol{margin:6px 0 0;padding-inline-start:1.2em}.plain li{margin-bottom:6px}
 .plain li:has(input){list-style:none;margin-inline-start:-1.2em;padding-inline-start:28px;position:relative}
 .plain li p{margin:0}
 .plain input{position:absolute;inset-inline-start:0;top:5px;width:17px;height:17px;margin:0;accent-color:var(--ok)}
@@ -128,7 +128,7 @@ function parse(md){
   let cur="head";
   for(const n of [...box.children]){
     if(n.tagName==="H1"){doc.title=txt(n);continue}
-    if(n.tagName==="H2"){const t=txt(n);cur=/지금 판단/.test(t)?"now":/직접 확인/.test(t)?"verify":/지금까지/.test(t)?"past":/다음 순서/.test(t)?"next":"etc:"+t;continue}
+    if(n.tagName==="H2"){const t=txt(n);cur=/지금 판단|결정이 필요한|판단이 필요한|결정할 것/.test(t)?"now":/직접 확인/.test(t)?"verify":/지금까지/.test(t)?"past":/다음 순서/.test(t)?"next":"etc:"+t;continue}
     if(n.tagName==="HR")continue;
     if(cur==="head"){
       if(n.tagName==="TABLE")for(const [k,v] of rows(n)){
@@ -182,13 +182,14 @@ function card(it){
 }
 
 function side(doc){
+  const raw=!items.length&&document.querySelector("#main .nomedia")!==null;
   const total=items.length,picked=items.filter(i=>ansOf(i.key)).length;
   const who=(doc.meta.find(m=>/요청 세션/.test(m[0]))||[])[1]||"";
   const st=doc.stat||{total,done:0,open:total};
   const line=[items.filter(i=>ansOf(i.key)).map(i=>`${i.n} ${ansOf(i.key)}`).join(", "),tline()&&"시험 "+tline()].filter(Boolean).join(" · ");
   document.getElementById("side").innerHTML=`
 <div><h1>${esc(doc.title)}</h1>${doc.meta.map(([k,v])=>`<p class="meta">${esc(k)} · ${/세션/.test(k)?`<code>${esc(v)}</code>`:esc(v)}</p>`).join("")}</div>
-<div class="box"><div class="count${total?"":" zero"}"><b>${total}</b><span>건이 답을 기다립니다</span></div>
+<div class="box">${raw?`<div class="small" style="font-weight:700;color:var(--hot)">${doc.stat?`미결정 ${doc.stat.open}건(문서에 적힌 수)`:"답을 기다리는 항목 수를 알 수 없습니다"}</div>`:`<div class="count${total?"":" zero"}"><b>${total}</b><span>건이 답을 기다립니다</span></div>`}
 <div class="bar"><i style="width:${st.total?Math.round(st.done/st.total*100):0}%"></i></div>
 <p class="small" style="margin:0">전체 ${st.total}건 중 ${st.done}건 끝남</p></div>
 ${total?`<div class="box"><div class="small" style="font-weight:700">내 답 (${picked}/${total})</div>
@@ -215,7 +216,11 @@ function render(){
   const doc=DOC,now=itemsOf(doc.sec.now);items=now.out;
   let h="";
   if(items.length)h+=items.map(card).join("");
-  else h+=`<div class="none">지금 판단할 것이 없습니다${now.lead.length?" · "+esc(now.lead.map(txt).join(" ")):""}</div>`;
+  else{
+    const lead=now.lead.map(txt).join(" ").trim();
+    if(!doc.sec.now||!lead||(/^없음/.test(lead)&&lead.length<200))h+=`<div class="none">지금 판단할 것이 없습니다${lead?" · "+esc(lead):""}</div>`;
+    else h+=`<div class="nomedia" style="margin:0">항목 형식(### 1. [승인] 제목)을 찾지 못해 문서 내용을 그대로 보여 줍니다. 답 단추는 쓸 수 없으니 요청한 세션에 직접 답해 주세요.</div><section class="plain"><h2>지금 판단할 것</h2>${now.lead.map(n=>n.outerHTML).join("")}</section>`;
+  }
   const plain=(k,t,c="")=>doc.sec[k]?`<section class="plain ${c}"><h2>${t}</h2>${doc.sec[k].filter(n=>n.tagName!=="BLOCKQUOTE").map(n=>n.outerHTML).join("")}</section>`:"";
   h+=(doc.sec.verify?`<section class="plain"><h2>직접 확인하려면</h2>${verify(doc.sec.verify)}</section>`:"")+plain("next","다음 순서")+plain("past","지금까지 된 것","past");
   for(const k in doc.sec)if(k.startsWith("etc:"))h+=plain(k,esc(k.slice(4)));
