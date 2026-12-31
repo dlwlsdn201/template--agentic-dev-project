@@ -1,0 +1,1 @@
+../../../docs/template-harness-docs-v6/TASK_RESULT.md

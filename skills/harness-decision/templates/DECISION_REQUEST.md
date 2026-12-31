@@ -1,0 +1,1 @@
+../../../docs/template-harness-docs-v6/DECISION_REQUEST.md
